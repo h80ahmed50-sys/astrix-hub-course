@@ -4,12 +4,153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prompt Engineering - ASTRIX HUB</title>
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:linear-gradient(180deg,#0f0c29 0%,#1a1040 50%,#0f0c29 100%);color:#fff;font-family:Cairo,sans-serif;direction:rtl;min-height:100vh}
+.hero{text-align:center;padding:40px 24px 32px}
+.subtitle{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:8px;letter-spacing:1px}
+h1{font-size:38px;font-weight:900;margin:0 0 8px;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tagline{font-size:16px;color:rgba(255,255,255,.6);margin-bottom:32px}
+.pct{font-size:72px;font-weight:900;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.days-done{font-size:14px;color:rgba(255,255,255,.45);margin:8px 0 16px}
+.bar-wrap{max-width:320px;margin:0 auto;background:rgba(255,255,255,.1);border-radius:999px;height:8px;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,#a78bfa,#60a5fa);border-radius:999px;transition:width .5s}
+.weeks{padding:0 16px 40px;display:flex;flex-direction:column;gap:14px}
+.week{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:20px;padding:20px;cursor:pointer;transition:all .2s}
+.week-header{display:flex;justify-content:space-between;align-items:flex-start}
+.week-title{font-size:18px;font-weight:800;margin-bottom:4px}
+.week-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:10px}
+.week-bar-wrap{background:rgba(255,255,255,.08);border-radius:999px;height:5px;flex:1;overflow:hidden;margin-left:10px}
+.week-bar{height:100%;border-radius:999px;transition:width .4s}
+.week-count{font-size:12px;color:rgba(255,255,255,.4);white-space:nowrap;margin-top:4px}
+.emoji{font-size:32px}
+.days-list{display:none;flex-direction:column;gap:10px;margin-top:16px}
+.day{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:all .2s}
+.day-num{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.5);flex-shrink:0;margin-top:2px}
+.day-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.day-desc{font-size:12px;color:rgba(255,255,255,.55);line-height:1.5}
+.footer{text-align:center;padding:0 24px 40px;font-size:12px;color:rgba(255,255,255,.3)}
+.congrats{margin-top:20px;background:linear-gradient(135deg,rgba(167,139,250,.13),rgba(96,165,250,.13));border:1px solid rgba(167,139,250,.35);border-radius:16px;padding:16px 20px;font-size:15px;color:#a78bfa}
+</style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel" data-type="module" src="./prompt-engineering-tracker.jsx"></script>
+<div class="hero">
+<div class="subtitle">خطة تعلم • 30 يوماً</div>
+<h1>Prompt Engineering</h1>
+<div class="tagline">من المبتدئ إلى المحترف</div>
+<div class="pct" id="pct">0%</div>
+<div class="days-done" id="daysDone">0 / 30 يوم مكتمل</div>
+<div class="bar-wrap"><div class="bar" id="mainBar" style="width:0%"></div></div>
+<div id="congrats"></div>
+</div>
+<div class="weeks" id="weeksContainer"></div>
+<div class="footer">اضغط على أي أسبوع للتفاصيل • اضغط على اليوم لتأشيره ✓</div>
+<script>
+const weeks=[
+{id:1,emoji:"🧱",title:"الأسبوع الأول",sub:"بناء الأساس",color:"#a78bfa",days:[
+{d:1,t:"ما هو Prompt Engineering؟",desc:"تعرّف على مفهوم هندسة الأوامر وأهميتها"},
+{d:2,t:"كيف تفكر النماذج اللغوية؟",desc:"افهم كيف يعالج ChatGPT وكلود الأوامر"},
+{d:3,t:"مكونات الـ Prompt المثالي",desc:"Context + Task + Format + Tone"},
+{d:4,t:"الوضوح والتحديد",desc:"حوّل الأوامر الغامضة إلى أوامر دقيقة"},
+{d:5,t:"أوامر Zero-Shot",desc:"اطلب مهام بدون أمثلة مسبقة"},
+{d:6,t:"أوامر Few-Shot",desc:"قدّم أمثلة لتحسين جودة المخرجات"},
+{d:7,t:"مراجعة + تحدي الأسبوع",desc:"اكتب 5 أوامر احترافية من الصفر"}
+]},
+{id:2,emoji:"⚡",title:"الأسبوع الثاني",sub:"التقنيات المتقدمة",color:"#60a5fa",days:[
+{d:8,t:"Chain of Thought",desc:"علّم النموذج التفكير خطوة بخطوة"},
+{d:9,t:"Role Prompting",desc:"اجعل الذكاء الاصطناعي يتبنى أدواراً محددة"},
+{d:10,t:"أوامر إنشاء المحتوى",desc:"أتقن كتابة أوامر للمقالات والمنشورات"},
+{d:11,t:"أوامر البرمجة والكود",desc:"استخدم الذكاء الاصطناعي لكتابة الكود"},
+{d:12,t:"أوامر التحليل والبيانات",desc:"استخرج رؤى من البيانات"},
+{d:13,t:"Iterative Prompting",desc:"حسّن أوامرك تدريجياً للنتيجة المثالية"},
+{d:14,t:"مراجعة + مشروع الأسبوع",desc:"أنشئ Prompt Template قابل لإعادة الاستخدام"}
+]},
+{id:3,emoji:"🚀",title:"الأسبوع الثالث",sub:"التطبيقات العملية",color:"#34d399",days:[
+{d:15,t:"Prompt Engineering للأعمال",desc:"أتمتة المهام التجارية وتوفير الوقت"},
+{d:16,t:"أوامر للتسويق والمبيعات",desc:"إعلانات ومحتوى تسويقي بالذكاء الاصطناعي"},
+{d:17,t:"أوامر خدمة العملاء",desc:"ردود احترافية وحلول تلقائية"},
+{d:18,t:"بناء نظام Prompts متكامل",desc:"مكتبة شخصية من الأوامر المنظمة"},
+{d:19,t:"Prompt Chaining",desc:"ربط سلسلة أوامر لمهام معقدة"},
+{d:20,t:"تحسين الإبداع بالأوامر",desc:"أوامر للقصص والسيناريوهات الإبداعية"},
+{d:21,t:"تقييم جودة المخرجات",desc:"كيف تقيّم وتحسّن ردود الذكاء الاصطناعي"}
+]},
+{id:4,emoji:"🏆",title:"الأسبوع الرابع",sub:"الاحتراف والتسييل",color:"#f59e0b",days:[
+{d:22,t:"Prompt Engineering كمهنة",desc:"فرص العمل والدخل من الاحتراف"},
+{d:23,t:"بناء أدوات Prompt مدفوعة",desc:"حوّل أوامرك إلى منتجات تبيعها"},
+{d:24,t:"الـ Prompt للصور والفيديو",desc:"أتقن أوامر Midjourney وDALL-E"},
+{d:25,t:"أوامر GPTs المخصصة",desc:"صمّم GPT مخصص لمجالك"},
+{d:26,t:"الأمان والأخلاقيات",desc:"حدود الذكاء الاصطناعي وتجنب الأوامر الضارة"},
+{d:27,t:"أوامر البحث والتحليل",desc:"الذكاء الاصطناعي كأداة بحث متقدمة"},
+{d:28,t:"بناء Portfolio احترافي",desc:"معرض أعمال يمكن عرضه للعملاء"},
+{d:29,t:"استراتيجية التعلم المستمر",desc:"واكب تطور الذكاء الاصطناعي"},
+{d:30,t:"🎓 يوم التخرج",desc:"مشروع ختامي: أنشئ نظام Prompt كامل"}
+]}
+];
+let completed=JSON.parse(localStorage.getItem("pe_done")||"[]");
+function save(){localStorage.setItem("pe_done",JSON.stringify(completed));}
+function update(){
+const pct=Math.round(completed.length/30*100);
+document.getElementById("pct").textContent=pct+"%";
+document.getElementById("daysDone").textContent=completed.length+" / 30 يوم مكتمل";
+document.getElementById("mainBar").style.width=pct+"%";
+if(completed.length===30){
+document.getElementById("congrats").innerHTML='<div class="congrats">🎓 مبروك! أتممت الكورس كاملاً وأصبحت محترف Prompt Engineering!</div>';
+}
+weeks.forEach(w=>{
+const done=w.days.filter(d=>completed.includes(d.d)).length;
+const wbar=document.getElementById("wbar"+w.id);
+if(wbar)wbar.style.width=(done/w.days.length*100)+"%";
+w.days.forEach(d=>{
+const el=document.getElementById("day"+d.d);
+if(el){
+const isDone=completed.includes(d.d);
+el.style.background=isDone?w.color+"22":"rgba(255,255,255,.05)";
+el.style.borderColor=isDone?w.color:"rgba(255,255,255,.1)";
+const num=document.getElementById("num"+d.d);
+if(num){num.textContent=isDone?"✓":d.d;num.style.background=isDone?w.color:"rgba(255,255,255,.1)";}
+}
+});
+});
+}
+function toggleDay(d){
+if(completed.includes(d))completed=completed.filter(x=>x!==d);
+else completed.push(d);
+save();update();
+}
+function buildUI(){
+const container=document.getElementById("weeksContainer");
+weeks.forEach(w=>{
+const wdiv=document.createElement("div");
+wdiv.className="week";
+wdiv.innerHTML=`
+<div class="week-header">
+<div style="flex:1">
+<div class="week-title">${w.title}</div>
+<div class="week-sub">${w.sub}</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div class="week-bar-wrap"><div class="week-bar" id="wbar${w.id}" style="background:${w.color};width:0%"></div></div>
+<div class="week-count">0/${w.days.length} أيام</div>
+</div>
+</div>
+<div class="emoji">${w.emoji}</div>
+</div>
+<div class="days-list" id="days${w.id}">
+${w.days.map(d=>`
+<div class="day" id="day${d.d}" onclick="toggleDay(${d.d})">
+<div class="day-num" id="num${d.d}">${d.d}</div>
+<div><div class="day-title">اليوم ${d.d}: ${d.t}</div><div class="day-desc">${d.desc}</div></div>
+</div>`).join("")}
+</div>`;
+wdiv.querySelector(".week-header").onclick=()=>{
+const dl=document.getElementById("days"+w.id);
+dl.style.display=dl.style.display==="flex"?"none":"flex";
+dl.style.flexDirection="column";
+};
+container.appendChild(wdiv);
+});
+update();
+}
+buildUI();
+</script>
 </body>
 </html>
